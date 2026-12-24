@@ -18,20 +18,9 @@ public class Main {
         mitarbeiterListe.add(m2);
         mitarbeiterListe.add(m3);
 
-        System.out.println("---Chef-Client---");
-        System.out.println("---Anwesenheitsübersicht---");
+        ChefClient chefClient = new ChefClient();
+        chefClient.zeigeAnwesenheit(mitarbeiterListe);
 
-        for (Mitarbeiter m : mitarbeiterListe) {
-            String status;
 
-            if (m.isAnwesend()) {
-                status = "Anwesend";
-            } else {
-                status = "Abwesend";
-            }
-
-            System.out.println(m.getId() + " | " +
-                    m.getName() + " | " + status);
-        }
     }
 }
