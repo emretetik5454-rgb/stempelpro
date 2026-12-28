@@ -40,18 +40,6 @@ public class ChefClientGUI extends Application {
         statusSpalte.setPrefWidth(300);
         tabelle.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
-        Mitarbeiter m1 = new Mitarbeiter(1, "Muhammet");
-        Mitarbeiter m2 = new Mitarbeiter(2, "Emre");
-        Mitarbeiter m3 = new Mitarbeiter(3, "Jakub");
-
-        m1.setAnwesend(true);
-        m2.setAnwesend(false);
-        m3.setAnwesend(true);
-
-        tabelle.getItems().add(m1);
-        tabelle.getItems().add(m2);
-        tabelle.getItems().add(m3);
-
         int anwesend = 0;
         int abwesend = 0;
 
@@ -86,23 +74,24 @@ public class ChefClientGUI extends Application {
         stage.show();
         TCPClient client = new TCPClient("localhost", 54321);
         Thread thread = new Thread(() -> {
-            ArrayList<Mitarbeiter> liste = client.verbinden();
-            Platform.runLater(() -> {
-                tabelle.getItems().clear();
-                tabelle.getItems().addAll(liste);
-                int anwesendNeu = 0;
-                int abwesendNeu = 0;
+            client.verbinden(liste -> {
+                Platform.runLater(() -> {
+                    tabelle.getItems().clear();
+                    tabelle.getItems().addAll(liste);
+                    int anwesendNeu = 0;
+                    int abwesendNeu = 0;
 
-                for (Mitarbeiter m : liste) {
-                    if (m.isAnwesend()) {
-                        anwesendNeu++;
-                    } else {
-                        abwesendNeu++;
+                    for (Mitarbeiter m : liste) {
+                        if (m.isAnwesend()) {
+                            anwesendNeu++;
+                        } else {
+                            abwesendNeu++;
+                        }
                     }
-                }
-                gesamtLabel.setText("Mitarbeiter gesamt: " + liste.size());
-                anwesendLabel.setText("Anwesend: " + anwesendNeu);
-                abwesendLabel.setText("Abwesend: " + abwesendNeu);
+                    gesamtLabel.setText("Mitarbeiter gesamt: " + liste.size());
+                    anwesendLabel.setText("Anwesend: " + anwesendNeu);
+                    abwesendLabel.setText("Abwesend: " + abwesendNeu);
+                });
             });
         });
         thread.setDaemon(true);
