@@ -8,6 +8,8 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.scene.control.Label;
+import java.util.ArrayList;
+import javafx.application.Platform;
 
 public class ChefClientGUI extends Application {
     @Override
@@ -82,7 +84,29 @@ public class ChefClientGUI extends Application {
         stage.setTitle("StempelPro - Chef-Client");
         stage.setScene(scene);
         stage.show();
+        TCPClient client = new TCPClient("localhost", 54321);
+        Thread thread = new Thread(() -> {
+            ArrayList<Mitarbeiter> liste = client.verbinden();
+            Platform.runLater(() -> {
+                tabelle.getItems().clear();
+                tabelle.getItems().addAll(liste);
+                int anwesendNeu = 0;
+                int abwesendNeu = 0;
 
+                for (Mitarbeiter m : liste) {
+                    if (m.isAnwesend()) {
+                        anwesendNeu++;
+                    } else {
+                        abwesendNeu++;
+                    }
+                }
+                gesamtLabel.setText("Mitarbeiter gesamt: " + liste.size());
+                anwesendLabel.setText("Anwesend: " + anwesendNeu);
+                abwesendLabel.setText("Abwesend: " + abwesendNeu);
+            });
+        });
+        thread.setDaemon(true);
+        thread.start();
     }
     public static void main(String[] args) {
         launch(args);

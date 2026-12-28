@@ -12,12 +12,12 @@ public class TCPClient {
         this.serverIP = serverIP;
         this.port = port;
     }
-    public void verbinden() {
+    public ArrayList<Mitarbeiter> verbinden() {
+        ArrayList<Mitarbeiter> mitarbeiterListe = new ArrayList<>();
         try (Socket socket = new Socket(serverIP, port)) {
             System.out.println("Verbindung erfolgreich");
             BufferedReader reader = new BufferedReader(
                     new InputStreamReader(socket.getInputStream()));
-            ArrayList<Mitarbeiter> mitarbeiterListe = new ArrayList<>();
 
             String nachricht;
             while ((nachricht = reader.readLine()) != null) {
@@ -37,9 +37,11 @@ public class TCPClient {
             System.out.println("Verbindung fehlgeschlagen");
             System.out.println(e.getMessage());
         }
+        return mitarbeiterListe;
     }
     public static void main(String[] args) {
         TCPClient client = new TCPClient("localhost", 54321);
-        client.verbinden();
+        ArrayList<Mitarbeiter> liste = client.verbinden();
+        System.out.println("Mitarbeiter gesamt: " + liste.size());
     }
 }
