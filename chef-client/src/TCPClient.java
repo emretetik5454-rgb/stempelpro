@@ -13,10 +13,11 @@ public class TCPClient {
         this.serverIP = serverIP;
         this.port = port;
     }
-    public ArrayList<Mitarbeiter> verbinden(Consumer<ArrayList<Mitarbeiter>>aktualisierung) {
+    public ArrayList<Mitarbeiter> verbinden(Consumer<ArrayList<Mitarbeiter>>aktualisierung, Consumer<String> verbindungsstatus) {
         ArrayList<Mitarbeiter> mitarbeiterListe = new ArrayList<>();
         try (Socket socket = new Socket(serverIP, port)) {
             System.out.println("Verbindung erfolgreich");
+            verbindungsstatus.accept("Server verbunden");
             BufferedReader reader = new BufferedReader(
                     new InputStreamReader(socket.getInputStream()));
 
@@ -44,6 +45,8 @@ public class TCPClient {
         } catch (IOException e) {
             System.out.println("Verbindung fehlgeschlagen");
             System.out.println(e.getMessage());
+        }finally {
+            verbindungsstatus.accept("Server nicht verbunden");
         }
         return mitarbeiterListe;
     }
@@ -51,6 +54,8 @@ public class TCPClient {
         TCPClient client = new TCPClient("localhost", 54321);
         ArrayList<Mitarbeiter> liste = client.verbinden(daten -> {
             System.out.println("Mitarbeiter gesamt: " + daten.size());
+        }, status -> {
+            System.out.println(status);
         });
         System.out.println("Mitarbeiter gesamt: " + liste.size());
     }

@@ -56,7 +56,10 @@ public class ChefClientGUI extends Application {
         Label gesamtLabel = new Label("Mitarbeiter gesamt: " + tabelle.getItems().size());
         Label anwesendLabel = new Label("Anwesend: " + anwesend);
         Label abwesendLabel = new Label("Abwesend: " + abwesend);
+        Label verbindungsLabel = new Label("Verbindungsaufbau ...");
+        verbindungsLabel.setStyle("-fx-text-fill: orange; -fx-font-size: 14px;");
         layout.getChildren().add(titel);
+        layout.getChildren().add(verbindungsLabel);
         HBox statistik = new HBox(20);
         statistik.getChildren().add(gesamtLabel);
         statistik.getChildren().add(anwesendLabel);
@@ -74,25 +77,41 @@ public class ChefClientGUI extends Application {
         stage.show();
         TCPClient client = new TCPClient("localhost", 54321);
         Thread thread = new Thread(() -> {
-            client.verbinden(liste -> {
-                Platform.runLater(() -> {
-                    tabelle.getItems().clear();
-                    tabelle.getItems().addAll(liste);
-                    int anwesendNeu = 0;
-                    int abwesendNeu = 0;
+            while (true) {
+                client.verbinden(liste -> {
+                    Platform.runLater(() -> {
+                        tabelle.getItems().clear();
+                        tabelle.getItems().addAll(liste);
+                        int anwesendNeu = 0;
+                        int abwesendNeu = 0;
 
-                    for (Mitarbeiter m : liste) {
-                        if (m.isAnwesend()) {
-                            anwesendNeu++;
-                        } else {
-                            abwesendNeu++;
+                        for (Mitarbeiter m : liste) {
+                            if (m.isAnwesend()) {
+                                anwesendNeu++;
+                            } else {
+                                abwesendNeu++;
+                            }
                         }
-                    }
-                    gesamtLabel.setText("Mitarbeiter gesamt: " + liste.size());
-                    anwesendLabel.setText("Anwesend: " + anwesendNeu);
-                    abwesendLabel.setText("Abwesend: " + abwesendNeu);
+                        gesamtLabel.setText("Mitarbeiter gesamt: " + liste.size());
+                        anwesendLabel.setText("Anwesend: " + anwesendNeu);
+                        abwesendLabel.setText("Abwesend: " + abwesendNeu);
+                    });
+                }, status -> {
+                    Platform.runLater(() -> {
+                        verbindungsLabel.setText(status);
+                        if (status.equals("Server verbunden")) {
+                            verbindungsLabel.setStyle("-fx-text-fill: green; -fx-font-size: 14px;");
+                        } else {
+                            verbindungsLabel.setStyle("-fx-text-fill: red; -fx-font-size: 14px;");
+                        }
+                    });
                 });
-            });
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException e) {
+                    break;
+                }
+            }
         });
         thread.setDaemon(true);
         thread.start();
