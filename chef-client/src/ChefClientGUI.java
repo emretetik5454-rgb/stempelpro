@@ -8,15 +8,17 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.scene.control.Label;
-import java.util.ArrayList;
 import javafx.application.Platform;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.util.Properties;
 
 public class ChefClientGUI extends Application {
     @Override
     public void start(Stage stage) {
         Label titel = new Label("Anwesenheitsübersicht");
         TableView<Mitarbeiter> tabelle = new TableView<>();
-
+        tabelle.setPlaceholder(new Label("Keine Mitarbeiterdaten vorhanden"));
         TableColumn<Mitarbeiter, Integer> idSpalte = new TableColumn<>("ID");
         TableColumn<Mitarbeiter, String> nameSpalte = new TableColumn<>("Name");
         TableColumn<Mitarbeiter, String> statusSpalte = new TableColumn<>("Status");
@@ -40,22 +42,12 @@ public class ChefClientGUI extends Application {
         statusSpalte.setPrefWidth(300);
         tabelle.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
-        int anwesend = 0;
-        int abwesend = 0;
-
-        for (Mitarbeiter m : tabelle.getItems()) {
-            if (m.isAnwesend()) {
-                anwesend ++;
-            }else {
-                abwesend++;
-            }
-        }
 
         VBox layout = new VBox(10);
         layout.setStyle("-fx-padding: 20px;");
-        Label gesamtLabel = new Label("Mitarbeiter gesamt: " + tabelle.getItems().size());
-        Label anwesendLabel = new Label("Anwesend: " + anwesend);
-        Label abwesendLabel = new Label("Abwesend: " + abwesend);
+        Label gesamtLabel = new Label("Mitarbeiter gesamt: 0");
+        Label anwesendLabel = new Label("Anwesend: 0");
+        Label abwesendLabel = new Label("Abwesend: 0");
         Label verbindungsLabel = new Label("Verbindungsaufbau ...");
         verbindungsLabel.setStyle("-fx-text-fill: orange; -fx-font-size: 14px;");
         layout.getChildren().add(titel);
@@ -75,7 +67,32 @@ public class ChefClientGUI extends Application {
         stage.setTitle("StempelPro - Chef-Client");
         stage.setScene(scene);
         stage.show();
-        TCPClient client = new TCPClient("localhost", 54321);
+        Properties properties = new Properties();
+
+        try (FileInputStream datei = new FileInputStream("chef-client/config.properties")) {
+            properties.load(datei);
+        } catch (IOException e) {
+            verbindungsLabel.setText("Konfigurationsdatei konnte nicht geladen werden");
+            System.out.println(e.getMessage());
+            return;
+        }
+
+        String serverIP = properties.getProperty("serverIP", "").trim();
+        int port;
+
+        try {
+            port = Integer.parseInt(properties.getProperty("port", "").trim());
+        } catch (NumberFormatException e) {
+            verbindungsLabel.setText("Ungültige Portnummer");
+            return;
+        }
+
+        if (serverIP.isEmpty() || port < 1 || port > 65535) {
+            verbindungsLabel.setText("Ungültige Serverkonfiguration");
+            return;
+        }
+
+        TCPClient client = new TCPClient(serverIP, port);
         Thread thread = new Thread(() -> {
             while (true) {
                 client.verbinden(liste -> {

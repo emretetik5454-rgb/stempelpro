@@ -23,13 +23,32 @@ public class TCPClient {
 
             String nachricht;
             while ((nachricht = reader.readLine()) != null) {
-                System.out.println(nachricht);
-                String[] teile = nachricht.split(";");
-                int id = Integer.parseInt(teile[0]);
-                String name = teile[1];
-                boolean anwesend = Boolean.parseBoolean(teile[2]);
-                Mitarbeiter m = new Mitarbeiter(id, name);
-                m.setAnwesend(anwesend);
+                String[] teile = nachricht.split(";", -1);
+                if (teile.length != 3) {
+                    System.out.println("Ungültige Servernachricht");
+                    continue;
+                }
+                int id;
+                try {
+                    id = Integer.parseInt(teile[0].trim());
+                } catch (NumberFormatException e) {
+                    System.out.println("Ungültige Mitarbeiter-ID");
+                    continue;
+                }
+                String name = teile[1].trim();
+
+                if (name.isEmpty()) {
+                    System.out.println("Mitarbeitername fehlt");
+                    continue;
+                }
+                String status = teile[2].trim();
+                if (!status.equalsIgnoreCase("true") &&
+                        !status.equalsIgnoreCase("false")) {
+                    System.out.println("Ungültiger Anwesenheitsstatus");
+                    continue;
+                }
+                boolean anwesend = Boolean.parseBoolean(status);
+                Mitarbeiter m = new Mitarbeiter(id, name, anwesend);
                 for (int i = 0; i < mitarbeiterListe.size(); i++) {
                     if (mitarbeiterListe.get(i).getId() == m.getId()) {
                         mitarbeiterListe.remove(i);
@@ -38,9 +57,6 @@ public class TCPClient {
                 }
                 mitarbeiterListe.add(m);
                 aktualisierung.accept(new ArrayList<>(mitarbeiterListe));
-                System.out.println(m.getId());
-                System.out.println(m.getName());
-                System.out.println(m.isAnwesend());
             }
         } catch (IOException e) {
             System.out.println("Verbindung fehlgeschlagen");
