@@ -3,10 +3,14 @@ public class Mitarbeiter {
     private String name;
     private boolean anwesend;
 
-    public Mitarbeiter(int id, String name){
+    public Mitarbeiter(int id, String name) {
+        this(id, name, false);
+    }
+
+    public Mitarbeiter(int id, String name, boolean anwesend) {
         this.id = id;
         this.name = name;
-        this.anwesend = false;
+        this.anwesend = anwesend;
     }
     public int getId() {
         return id;
