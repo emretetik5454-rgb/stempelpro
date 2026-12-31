@@ -24,4 +24,7 @@ public class Monatsuebersicht {
     public double getIstStunden() {
         return istStunden;
     }
+    public double getUeberstunden (){
+        return istStunden - sollStunden;
+    }
 }

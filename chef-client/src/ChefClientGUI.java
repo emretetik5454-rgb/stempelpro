@@ -12,6 +12,8 @@ import javafx.application.Platform;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.Properties;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
 
 public class ChefClientGUI extends Application {
     @Override
@@ -63,7 +65,21 @@ public class ChefClientGUI extends Application {
         anwesendLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: green;");
         abwesendLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: red;");
 
-        Scene scene = new Scene(layout,600, 400);
+        TabPane tabPane = new TabPane();
+        Tab anwesenheitTab = new Tab("Anwesenheitsübersicht");
+        anwesenheitTab.setContent(layout);
+        anwesenheitTab.setClosable(false);
+
+        MonatsuebersichtGUI monatsGUI = new MonatsuebersichtGUI();
+
+        Tab monatsTab = new Tab("Monatsübersicht");
+        monatsTab.setContent(monatsGUI.erstellen());
+        monatsTab.setClosable(false);
+
+        tabPane.getTabs().add(anwesenheitTab);
+        tabPane.getTabs().add(monatsTab);
+
+        Scene scene = new Scene(tabPane, 700, 450);
         stage.setTitle("StempelPro - Chef-Client");
         stage.setScene(scene);
         stage.show();
