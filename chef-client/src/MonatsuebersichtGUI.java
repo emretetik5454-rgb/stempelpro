@@ -4,12 +4,40 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.control.TableCell;
+import javafx.scene.control.ComboBox;
+import javafx.scene.layout.HBox;
+import java.time.LocalDate;
 public class MonatsuebersichtGUI {
 
     public VBox erstellen() {
 
         Label titel = new Label("Monatsübersicht");
         titel.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
+        ComboBox<String> monatAuswahl = new ComboBox<>();
+
+        monatAuswahl.getItems().addAll(
+                "Jänner", "Februar", "März", "April",
+                "Mai", "Juni", "Juli", "August",
+                "September", "Oktober", "November", "Dezember"
+        );
+
+        ComboBox<Integer> jahrAuswahl = new ComboBox<>();
+
+        int aktuellesJahr = LocalDate.now().getYear();
+
+        for (int i = aktuellesJahr - 5; i <= aktuellesJahr; i++) {
+            jahrAuswahl.getItems().add(i);
+        }
+
+        monatAuswahl.getSelectionModel().select(LocalDate.now().getMonthValue() - 1);
+        jahrAuswahl.setValue(aktuellesJahr);
+
+        HBox auswahl = new HBox(15);
+
+        auswahl.getChildren().add(new Label("Monat:"));
+        auswahl.getChildren().add(monatAuswahl);
+        auswahl.getChildren().add(new Label("Jahr:"));
+        auswahl.getChildren().add(jahrAuswahl);
         TableView<Monatsuebersicht> tabelle = new TableView<>();
 
         TableColumn<Monatsuebersicht, Integer> idSpalte = new TableColumn<>("ID");
@@ -59,19 +87,12 @@ public class MonatsuebersichtGUI {
         tabelle.setPlaceholder(new Label("Keine Monatsdaten vorhanden"));
 
         tabelle.setStyle("-fx-font-size: 14px;");
-        Monatsuebersicht m1 = new Monatsuebersicht(1, "Muhammet", 160, 170);
-        Monatsuebersicht m2 = new Monatsuebersicht(2, "Emre", 160, 155);
-        Monatsuebersicht m3 = new Monatsuebersicht(3, "Jakub", 160, 160);
-
-        tabelle.getItems().add(m1);
-        tabelle.getItems().add(m2);
-        tabelle.getItems().add(m3);
 
         VBox layout = new VBox(10);
         layout.setStyle("-fx-padding: 20px;");
         layout.getChildren().add(titel);
+        layout.getChildren().add(auswahl);
         layout.getChildren().add(tabelle);
-
         return layout;
     }
 }
